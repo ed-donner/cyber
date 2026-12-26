@@ -117,10 +117,18 @@ az provider show --namespace Microsoft.OperationalInsights --query "registration
 
 Now let's deploy everything with a single command:
 
+On a Mac / Linux:
+
 ```bash
 # Plan the deployment (see what will be created)
 terraform plan \
   -var="openai_api_key=$OPENAI_API_KEY"
+```
+
+On PC in Powershell:
+
+```powershell
+terraform plan -var ("openai_api_key=" + $Env:OPENAI_API_KEY)
 ```
 
 Review the plan output. You should see:
@@ -132,7 +140,7 @@ Review the plan output. You should see:
 
 If everything looks good, apply the changes:
 
-Om a Mac / Linux:
+On a Mac / Linux:
 
 ```bash
 # Deploy everything
@@ -194,7 +202,7 @@ You should see something like:
 In the Azure Portal (https://portal.azure.com):
 1. Navigate to your resource group: `cyber-analyzer-rg`
 2. You should see:
-   - Container registry (cyberanalyzeracr)
+   - Container registry (`cyberanalyzer` followed by 6 random characters)
    - Log Analytics workspace (cyber-analyzer-logs)
    - Container App Environment (cyber-analyzer-env)
    - Container App (cyber-analyzer)
@@ -213,12 +221,12 @@ It's good practice to check your costs regularly. In the Azure Portal:
 4. Look at **"Accumulated costs"** for the current billing period
 5. Filter by resource group `cyber-analyzer-rg` to see costs for this project
 
-For the command line:
+For the command line, replace the two dates with the period you want to check:
 ```bash
 # Check current usage (may take a few hours to update)
 az consumption usage list \
-  --start-date $(date -u -d '7 days ago' '+%Y-%m-%d') \
-  --end-date $(date -u '+%Y-%m-%d') \
+  --start-date YYYY-MM-DD \
+  --end-date YYYY-MM-DD \
   --query "[?contains(instanceId, 'cyber-analyzer')].{Resource:instanceName, Cost:pretaxCost, Currency:currency}" \
   --output table
 ```
@@ -274,8 +282,8 @@ az resource list --resource-group cyber-analyzer-rg --output table
 
 3. **Double-check Container Registry**:
 ```bash
-# Ensure the registry is gone (should error)
-az acr show --name cyberanalyzeracr --resource-group cyber-analyzer-rg
+# List registries in the resource group (should be empty)
+az acr list --resource-group cyber-analyzer-rg --output table
 ```
 
 ### Keep the Resource Group
