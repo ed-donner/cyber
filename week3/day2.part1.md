@@ -226,7 +226,7 @@ This enables:
 - Artifact Registry API (for storing images)
 - Cloud Build API (for building containers)
 
-> **Note**: This section is changed because Google replaced Container Registry with Artifact Registry. The video uses Container Registry.
+> **Note**: This section is changed because Google replaced Container Registry with Artifact Registry.
 
 ---
 

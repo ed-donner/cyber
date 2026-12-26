@@ -2,7 +2,7 @@
 
 This guide will deploy the Cybersecurity Analyzer to Google Cloud Run using Terraform. The deployment will automatically build your Docker image, push it to Google Artifact Registry, and deploy it as a serverless container application.
 
-> **Note**: This guide is changed because Google replaced Container Registry with Artifact Registry. The video uses Container Registry.
+> **Note**: This guide is changed because Google replaced Container Registry with Artifact Registry.
 
 ## Prerequisites
 
