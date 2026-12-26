@@ -22,13 +22,6 @@ variable "openai_api_key" {
   default     = ""
 }
 
-variable "semgrep_app_token" {
-  description = "Semgrep app token for security scanning"
-  type        = string
-  sensitive   = true
-  default     = ""
-}
-
 variable "docker_image_tag" {
   description = "Tag for the Docker image"
   type        = string

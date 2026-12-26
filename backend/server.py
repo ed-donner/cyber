@@ -75,7 +75,7 @@ def create_security_agent(semgrep_server) -> Agent:
     return Agent(
         name="Security Researcher",
         instructions=SECURITY_RESEARCHER_INSTRUCTIONS,
-        model="gpt-4.1-mini",
+        model="gpt-6-luna",
         mcp_servers=[semgrep_server],
         output_type=SecurityReport,
     )

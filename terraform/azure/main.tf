@@ -129,11 +129,6 @@ resource "azurerm_container_app" "main" {
       }
 
       env {
-        name  = "SEMGREP_APP_TOKEN"
-        value = var.semgrep_app_token
-      }
-
-      env {
         name  = "ENVIRONMENT"
         value = "production"
       }

@@ -45,7 +45,7 @@ Copy your PROJECT_ID - you'll need it in the next steps.
 
 ## Step 2: Set Environment Variables
 
-Terraform will read your API keys and project ID from environment variables. We'll load them from your `.env` file:
+Terraform will read your OpenAI API key and project ID from environment variables. We'll load them from your `.env` file:
 
 ### Mac/Linux:
 ```bash
@@ -58,7 +58,6 @@ export TF_VAR_project_id="cyber-analyzer-123456"
 # Verify they're loaded
 echo "Project ID: $TF_VAR_project_id"
 echo "OpenAI key loaded: ${OPENAI_API_KEY:0:8}..."
-echo "Semgrep token loaded: ${SEMGREP_APP_TOKEN:0:8}..."
 ```
 
 ### Windows (PowerShell):
@@ -75,7 +74,6 @@ $env:TF_VAR_project_id = "cyber-analyzer-123456"
 # Verify they're loaded
 Write-Host "Project ID: $env:TF_VAR_project_id"
 Write-Host "OpenAI key loaded: $($env:OPENAI_API_KEY.Substring(0,8))..."
-Write-Host "Semgrep token loaded: $($env:SEMGREP_APP_TOKEN.Substring(0,8))..."
 ```
 
 ---
@@ -145,14 +143,13 @@ On a Mac/Linux:
 ```bash
 # Plan the deployment (see what will be created)
 terraform plan \
-  -var="openai_api_key=$OPENAI_API_KEY" \
-  -var="semgrep_app_token=$SEMGREP_APP_TOKEN"
+  -var="openai_api_key=$OPENAI_API_KEY"
 ```
 
 On PC:
 
 ```powershell
-terraform plan -var ("openai_api_key=" + $Env:OPENAI_API_KEY) -var ("semgrep_app_token=" + $Env:SEMGREP_APP_TOKEN)
+terraform plan -var ("openai_api_key=" + $Env:OPENAI_API_KEY)
 ```
 
 
@@ -171,14 +168,13 @@ On a Mac/Linux:
 ```bash
 # Deploy everything
 terraform apply \
-  -var="openai_api_key=$OPENAI_API_KEY" \
-  -var="semgrep_app_token=$SEMGREP_APP_TOKEN"
+  -var="openai_api_key=$OPENAI_API_KEY"
 ```
 
 On a PC:
 
 ```powershell
-terraform apply -var ("openai_api_key=" + $Env:OPENAI_API_KEY) -var ("semgrep_app_token=" + $Env:SEMGREP_APP_TOKEN)
+terraform apply -var ("openai_api_key=" + $Env:OPENAI_API_KEY)
 ```
 
 
@@ -258,14 +254,14 @@ Run this command from the `terraform/gcp` directory (all on one line):
 Mac/Linux:
 
 ```bash
-terraform destroy -var="openai_api_key=$OPENAI_API_KEY" -var="semgrep_app_token=$SEMGREP_APP_TOKEN"
+terraform destroy -var="openai_api_key=$OPENAI_API_KEY"
 ```
 
 PC:
 
 
 ```powershell
-terraform destroy -var ("openai_api_key=" + $Env:OPENAI_API_KEY) -var ("semgrep_app_token=" + $Env:SEMGREP_APP_TOKEN)
+terraform destroy -var ("openai_api_key=" + $Env:OPENAI_API_KEY)
 ```
 
 Terraform will show you what will be destroyed. Review the list and type `yes` when prompted.
@@ -363,7 +359,6 @@ After making code changes:
 # Rebuild and redeploy with a new tag
 terraform apply \
   -var="openai_api_key=$OPENAI_API_KEY" \
-  -var="semgrep_app_token=$SEMGREP_APP_TOKEN" \
   -var="docker_image_tag=v2"
 ```
 
@@ -385,8 +380,7 @@ When you're done with the lab:
 ```bash
 # Destroy all resources
 terraform destroy \
-  -var="openai_api_key=$OPENAI_API_KEY" \
-  -var="semgrep_app_token=$SEMGREP_APP_TOKEN"
+  -var="openai_api_key=$OPENAI_API_KEY"
 ```
 
 Type `yes` to confirm. This removes everything and stops all charges.
@@ -441,7 +435,7 @@ gcloud services enable cloudbuild.googleapis.com
 gcloud auth configure-docker
 
 # Retry the deployment
-terraform apply -var="openai_api_key=$OPENAI_API_KEY" -var="semgrep_app_token=$SEMGREP_APP_TOKEN"
+terraform apply -var="openai_api_key=$OPENAI_API_KEY"
 ```
 
 ---
@@ -535,8 +529,7 @@ gcloud organizations add-iam-policy-binding YOUR_ORG_ID \
 4. **Re-run Terraform**:
 ```bash
 terraform apply \
-  -var="openai_api_key=$OPENAI_API_KEY" \
-  -var="semgrep_app_token=$SEMGREP_APP_TOKEN"
+  -var="openai_api_key=$OPENAI_API_KEY"
 ```
 
 ### Option 2: Contact Your Admin

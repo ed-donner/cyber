@@ -7,7 +7,7 @@
 - This project is called Cybersecurity Analyzer - it runs an Agent
 - The project will be deployed locally with npm and uv run (working), also locally as a single Docker container (working), to Azure Container App (working), and to GCP Cloud Run (not started)
 - The project root is ~/projects/cyber
-- There is a .env file in the project root; you may not be able to see it for security reasons, but it's there, with OPENAI_API_KEY and SEMGREP_APP_TOKEN
+- There is a .env file in the project root; you may not be able to see it for security reasons, but it's there, with OPENAI_API_KEY
 
 ## Project Overview
 Cybersecurity Analyzer - A web application for analyzing Python code for security vulnerabilities using AI-powered analysis with OpenAI and Semgrep.
@@ -43,7 +43,8 @@ Cybersecurity Analyzer - A web application for analyzing Python code for securit
 ### Environment Variables
 Required in `.env` file:
 - `OPENAI_API_KEY` - For OpenAI API access
-- `SEMGREP_APP_TOKEN` - For Semgrep analysis
+
+No Semgrep token is needed (removed December 2026). The scan runs locally, and Semgrep downloads its public rules without a login. The video shows a token being created and passed to Terraform. Don't ask students for one: a refused token makes the rules download fail with a 403, and Semgrep saves it in `~/.semgrep/settings.yml`. The fix is to delete that file.
 
 ### Local Development
 ```bash

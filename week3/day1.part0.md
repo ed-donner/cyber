@@ -46,38 +46,17 @@ Take a moment to explore the structure:
 
 ## Section 2: Semgrep Setup
 
-Semgrep is a powerful static analysis tool that finds security vulnerabilities in code. Let's set up your account and get an API token.
+Semgrep is a powerful static analysis tool that finds security vulnerabilities in code.
 
-### Create Your Semgrep Account
+**This section is changed since the video: you no longer need a Semgrep account or an API token.** The scan runs on your own machine, or in your container, and Semgrep downloads its public rules without a login. There's nothing to set up here. Thank you to the students who pointed this out!
 
-1. Visit https://semgrep.dev
-2. Click **"Try Semgrep for free"** 
-3. Click **"Continue with GitHub"**
-4. Authorize Semgrep to connect with your GitHub account
-
-### Generate Your API Token
-
-Once logged into Semgrep:
-
-1. Click **Settings** (bottom left corner of the dashboard)
-2. In the main navigation, click **Tokens** and leave API tokens selected on the left  
-3. Click **"Create New Token"**
-4. Configure the token:
-   - **Name** at the bottom: `cyber-analyzer` (or any name you like)
-   - **Scopes**: Check both:
-     - ✅ **Agent (CI)**
-     - ✅ **Web API**
-5. Click **"Create"**
-6. **IMPORTANT**: Copy the token immediately! You won't be able to see it again.
-   - It will look something like: `eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...`
-
-Keep this token handy - you'll need it in the next section.
+If you've already put a `SEMGREP_APP_TOKEN` in your `.env` file, you can delete that line.
 
 ---
 
 ## Section 3: Environment Configuration
 
-Now let's create your `.env` file with the necessary API keys.
+Now let's create your `.env` file with your OpenAI API key.
 
 ### Create the .env File
 
@@ -88,22 +67,18 @@ Now let's create your `.env` file with the necessary API keys.
 
 ```
 OPENAI_API_KEY=your-openai-key-here
-SEMGREP_APP_TOKEN=your-semgrep-token-here
 ```
 
-5. Replace the placeholder values:
-   - `your-openai-key-here` - Your OpenAI API key from previous weeks
-   - `your-semgrep-token-here` - The Semgrep token you just created
+5. Replace `your-openai-key-here` with your OpenAI API key from previous weeks
 6. Save the file (`Cmd+S` on Mac, `Ctrl+S` on Windows/Linux)
 
-⚠️ **Security Note**: The `.env` file is already in `.gitignore`, so it won't be committed to Git. Never share these keys publicly!
+⚠️ **Security Note**: The `.env` file is already in `.gitignore`, so it won't be committed to Git. Never share your key publicly!
 
-### Verify Your Keys
+### Verify Your Key
 
-Your `.env` file should look similar to this (but with your actual keys):
+Your `.env` file should look similar to this (but with your actual key):
 ```
 OPENAI_API_KEY=sk-proj-abc123xyz...
-SEMGREP_APP_TOKEN=eyJ0eXAiOiJKV1QiLCJhbGc...
 ```
 
 ---
@@ -280,6 +255,11 @@ When you're done testing, press `Ctrl+C` in the terminal to stop the container. 
 - Check available disk space: `docker system df`
 - Clean up if needed: `docker system prune -a` (warning: removes all unused images)
 
+### The report says Semgrep failed or found nothing
+- With `airline.py`, Semgrep should find several issues. If it doesn't, look for "returned code 403" in the backend terminal
+- That error means Semgrep saved an old or incorrect token from an earlier version of this lab
+- Delete the file `.semgrep/settings.yml` in your home directory, then restart the backend
+
 ### Environment variables not working
 - Verify `.env` file is in project root (not in backend/ or frontend/)
 - Check there are no spaces around the `=` in your `.env` file
@@ -291,7 +271,6 @@ When you're done testing, press `Ctrl+C` in the terminal to stop the container. 
 
 🎉 **Congratulations!** You've successfully:
 - ✅ Set up the Cybersecurity Analyzer project
-- ✅ Configured Semgrep for security analysis
 - ✅ Created your environment configuration
 - ✅ Tested locally with both development servers
 - ✅ Built and ran the Docker container

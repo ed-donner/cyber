@@ -105,11 +105,6 @@ resource "google_cloud_run_service" "app" {
         }
 
         env {
-          name  = "SEMGREP_APP_TOKEN"
-          value = var.semgrep_app_token
-        }
-
-        env {
           name  = "ENVIRONMENT"
           value = "production"
         }
