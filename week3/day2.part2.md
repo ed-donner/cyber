@@ -403,6 +403,23 @@ gcloud container images delete gcr.io/$TF_VAR_project_id/cyber-analyzer --quiet
 - Ensure you're in the correct directory: `terraform/gcp`
 - Check Docker has enough disk space: `docker system df`
 
+### "unpigz: corrupted" when Terraform builds the Docker image
+Some students see `Error running legacy build: failed to read dockerfile` followed by `unpigz: corrupted`. Your files aren't damaged. This happens on some computers with the way Terraform sends the project to Docker.
+
+In `terraform/gcp/main.tf`, find the `build` block inside `resource "docker_image" "app"`. Change the `dockerfile` line and add a `builder` line:
+
+```hcl
+  build {
+    context    = "${path.module}/../.."
+    dockerfile = abspath("${path.module}/../../Dockerfile")
+    builder    = "default"
+    platform   = "linux/amd64"
+    no_cache   = true
+  }
+```
+
+Save the file and run the `terraform apply` command again. Thank you to Kirsten for finding this fix. The details are in `community_contributions/azure-docker-build-unpigz.md`.
+
 ### "Permission denied" or API errors
 ```bash
 # Re-authenticate
