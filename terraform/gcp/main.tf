@@ -35,7 +35,7 @@ resource "google_project_service" "cloudbuild" {
   disable_on_destroy = false
 }
 
-# Configure Docker provider to use GCR
+# Configure Docker provider to use Artifact Registry
 provider "docker" {
   registry_auth {
     address  = "${var.region}-docker.pkg.dev"
@@ -53,6 +53,9 @@ resource "google_artifact_registry_repository" "app" {
   repository_id = var.service_name
   format        = "DOCKER"
   description   = "Docker repository for ${var.service_name}"
+
+  # The API has to be enabled before the repository can be created
+  depends_on = [google_project_service.artifactregistry]
 }
 
 # Build Docker image

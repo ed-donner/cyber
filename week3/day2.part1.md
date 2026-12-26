@@ -218,13 +218,15 @@ You should see:
 ### Enable Required APIs
 Cloud Run needs specific APIs enabled. Run:
 ```bash
-gcloud services enable run.googleapis.com containerregistry.googleapis.com cloudbuild.googleapis.com
+gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com
 ```
 
 This enables:
 - Cloud Run API (for deployments)
-- Container Registry API (for storing images)
+- Artifact Registry API (for storing images)
 - Cloud Build API (for building containers)
+
+> **Note**: This section is changed because Google replaced Container Registry with Artifact Registry. The video uses Container Registry.
 
 ---
 

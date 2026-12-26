@@ -1,10 +1,12 @@
 # Day 2 Part 2: Google Cloud Platform
 
-This guide will deploy the Cybersecurity Analyzer to Google Cloud Run using Terraform. The deployment will automatically build your Docker image, push it to Google Container Registry, and deploy it as a serverless container application.
+This guide will deploy the Cybersecurity Analyzer to Google Cloud Run using Terraform. The deployment will automatically build your Docker image, push it to Google Artifact Registry, and deploy it as a serverless container application.
+
+> **Note**: This guide is changed because Google replaced Container Registry with Artifact Registry. The video uses Container Registry.
 
 ## Prerequisites
 
-✅ Complete the [GCP Setup Guide](./setup_gcp.md) first
+✅ Complete the [GCP Setup Guide](./day2.part1.md) first
 ✅ Terraform CLI installed (covered in previous course modules)
 ✅ Docker running locally
 ✅ `.env` file in project root with your API keys
@@ -45,7 +47,7 @@ Copy your PROJECT_ID - you'll need it in the next steps.
 
 ## Step 2: Set Environment Variables
 
-Terraform will read your OpenAI API key and project ID from environment variables. We'll load them from your `.env` file:
+Terraform will read your OpenAI API key, project ID and region from environment variables. We'll load them from your `.env` file:
 
 ### Mac/Linux:
 ```bash
@@ -55,8 +57,12 @@ export $(cat .env | xargs)
 # Set your GCP Project ID (replace with your actual ID)
 export TF_VAR_project_id="cyber-analyzer-123456"
 
+# Set the region you chose in Part 1
+export TF_VAR_region="us-central1"
+
 # Verify they're loaded
 echo "Project ID: $TF_VAR_project_id"
+echo "Region: $TF_VAR_region"
 echo "OpenAI key loaded: ${OPENAI_API_KEY:0:8}..."
 ```
 
@@ -71,10 +77,16 @@ Get-Content .env | ForEach-Object {
 # Set your GCP Project ID (replace with your actual ID)
 $env:TF_VAR_project_id = "cyber-analyzer-123456"
 
+# Set the region you chose in Part 1
+$env:TF_VAR_region = "us-central1"
+
 # Verify they're loaded
 Write-Host "Project ID: $env:TF_VAR_project_id"
+Write-Host "Region: $env:TF_VAR_region"
 Write-Host "OpenAI key loaded: $($env:OPENAI_API_KEY.Substring(0,8))..."
 ```
+
+**On Windows**, some commands later in this guide use `$TF_VAR_project_id` and `$TF_VAR_region`. In PowerShell, type `$env:TF_VAR_project_id` and `$env:TF_VAR_region` instead.
 
 ---
 
@@ -121,8 +133,8 @@ gcloud auth application-default login
 # Align the quota project (prevents warning messages)
 gcloud auth application-default set-quota-project $TF_VAR_project_id
 
-# Configure Docker to use gcloud credentials (required for pushing images)
-gcloud auth configure-docker
+# Configure Docker to use gcloud credentials for Artifact Registry
+gcloud auth configure-docker "$TF_VAR_region-docker.pkg.dev"
 
 # Verify authentication
 gcloud config list
@@ -155,8 +167,9 @@ terraform plan -var ("openai_api_key=" + $Env:OPENAI_API_KEY)
 
 Review the plan output. You should see:
 - ✅ Enable Cloud Run API
-- ✅ Enable Container Registry API
+- ✅ Enable Artifact Registry API
 - ✅ Enable Cloud Build API
+- ✅ Artifact Registry repository for your image
 - ✅ Docker image build and push
 - ✅ Cloud Run service deployment
 - ✅ Public access IAM policy
@@ -181,7 +194,7 @@ terraform apply -var ("openai_api_key=" + $Env:OPENAI_API_KEY)
 Type `yes` when prompted. This will take 5-10 minutes as it:
 1. Enables required Google Cloud APIs
 2. Builds your Docker image locally
-3. Pushes the image to Google Container Registry
+3. Pushes the image to Google Artifact Registry
 4. Deploys the Cloud Run service
 5. Configures public access
 
@@ -193,6 +206,8 @@ terraform taint docker_image.app
 terraform taint docker_registry_image.app
 
 # Then redeploy using the commands from the prior step
+```
+
 ---
 
 ## Step 6: Get Your Application URL
@@ -232,20 +247,17 @@ In the Cloud Console (https://console.cloud.google.com):
 ### Monitor Logs
 ```bash
 # View application logs
-gcloud run services logs read cyber-analyzer \
-  --limit=50 \
-  --region=$TF_VAR_region
+gcloud run services logs read cyber-analyzer --limit=50 --region=$TF_VAR_region
 
 # Stream logs in real-time
-gcloud alpha run services logs tail cyber-analyzer \
-  --region=$TF_VAR_region
+gcloud alpha run services logs tail cyber-analyzer --region=$TF_VAR_region
 ```
 
 ---
 
 ## Step 8: Clean Up Resources (Important!)
 
-When you're done experimenting with GCP deployment, it's crucial to destroy all resources to avoid ongoing charges. Cloud Run has minimal idle costs, but Container Registry storage and any active traffic will incur charges.
+When you're done experimenting with GCP deployment, it's crucial to destroy all resources to avoid ongoing charges. Cloud Run has minimal idle costs, but Artifact Registry storage and any active traffic will incur charges.
 
 ### Destroy All GCP Resources
 
@@ -268,7 +280,7 @@ Terraform will show you what will be destroyed. Review the list and type `yes` w
 
 This will remove:
 - The Cloud Run service (cyber-analyzer)
-- The Docker image from Container Registry
+- The Artifact Registry repository and the Docker images in it
 - All associated IAM policies and configurations
 
 ### Verify Cleanup in Console
@@ -278,34 +290,34 @@ After destruction completes, verify everything is cleaned up:
 1. **In Google Cloud Console** (https://console.cloud.google.com):
    - Navigate to **Cloud Run** in the menu
    - Your `cyber-analyzer` service should be gone
-   - Navigate to **Container Registry** → **Images**
-   - The `cyber-analyzer` image should be removed
+   - Navigate to **Artifact Registry** → **Repositories**
+   - The `cyber-analyzer` repository should be gone
 
 2. **Via CLI**:
 ```bash
 # Check Cloud Run services (should be empty or not show cyber-analyzer)
-gcloud run services list --region=us-central1
+gcloud run services list --region=$TF_VAR_region
 
-# Check Container Registry images (should not show cyber-analyzer)
-gcloud container images list
+# Check Artifact Registry repositories (should not show cyber-analyzer)
+gcloud artifacts repositories list --location=$TF_VAR_region
 ```
 
 3. **Double-check specific resources**:
 ```bash
 # This should return an error saying the service doesn't exist
-gcloud run services describe cyber-analyzer --region=us-central1
+gcloud run services describe cyber-analyzer --region=$TF_VAR_region
 ```
 
 ### Optional: Clean Up Remaining Registry Storage
 
-If any container images remain in the registry:
+If the `cyber-analyzer` repository is still there:
 
 ```bash
-# List all images
-gcloud container images list
+# List the images in it
+gcloud artifacts docker images list "$TF_VAR_region-docker.pkg.dev/$TF_VAR_project_id/cyber-analyzer"
 
-# Delete specific image if it still exists
-gcloud container images delete gcr.io/$TF_VAR_project_id/cyber-analyzer --quiet --force-delete-tags
+# Delete the repository and every image in it
+gcloud artifacts repositories delete cyber-analyzer --location=$TF_VAR_region
 ```
 
 **💡 Pro Tip**: Always run `terraform destroy` at the end of each lab session. You can easily redeploy later with `terraform apply` when you need it again. Cloud Run charges are minimal when idle, but it's good practice to clean up learning resources.
@@ -316,7 +328,7 @@ gcloud container images delete gcr.io/$TF_VAR_project_id/cyber-analyzer --quiet 
 
 ### Cost Breakdown (mostly free tier):
 - **Cloud Run**: 2 million requests/month free, then ~$0.40 per million
-- **Container Registry**: 0.5GB free storage, then ~$0.05/GB/month
+- **Artifact Registry**: 0.5GB free storage, then a monthly charge per GB ([pricing](https://cloud.google.com/artifact-registry/pricing))
 - **Outbound Traffic**: 1GB/month free to North America
 - **Total estimated cost**: < $1/month for learning
 
@@ -324,7 +336,7 @@ gcloud container images delete gcr.io/$TF_VAR_project_id/cyber-analyzer --quiet 
 ```
 Internet → Cloud Run Service → Your Docker Image
               ↓
-     Google Container Registry
+     Google Artifact Registry
           (image storage)
 ```
 
@@ -365,13 +377,10 @@ terraform apply \
 ### View Service Details
 ```bash
 # Get service information
-gcloud run services describe cyber-analyzer \
-  --region=$TF_VAR_region
+gcloud run services describe cyber-analyzer --region=$TF_VAR_region
 
 # List all revisions
-gcloud run revisions list \
-  --service=cyber-analyzer \
-  --region=$TF_VAR_region
+gcloud run revisions list --service=cyber-analyzer --region=$TF_VAR_region
 ```
 
 ### Clean Up (Important for Cost Management!)
@@ -385,14 +394,7 @@ terraform destroy \
 
 Type `yes` to confirm. This removes everything and stops all charges.
 
-**Also clean up Container Registry images:**
-```bash
-# List images
-gcloud container images list
-
-# Delete the image (optional, but saves storage costs)
-gcloud container images delete gcr.io/$TF_VAR_project_id/cyber-analyzer --quiet
-```
+This includes the Artifact Registry repository and its images. To check, see [Verify Cleanup in Console](#verify-cleanup-in-console).
 
 ---
 
@@ -427,7 +429,7 @@ gcloud auth application-default login
 
 # Ensure APIs are enabled
 gcloud services enable run.googleapis.com
-gcloud services enable containerregistry.googleapis.com
+gcloud services enable artifactregistry.googleapis.com
 gcloud services enable cloudbuild.googleapis.com
 ```
 
@@ -443,13 +445,13 @@ gcloud services enable cloudbuild.googleapis.com
 
 ### Application returns 503 or doesn't load
 - Cloud Run has cold starts - wait 10-15 seconds on first access
-- Check logs: `gcloud run services logs read cyber-analyzer --limit=50`
+- Check logs: `gcloud run services logs read cyber-analyzer --limit=50 --region=$TF_VAR_region`
 - Verify the service is deployed: `gcloud run services list`
 
 ### Docker push failures
 ```bash
-# Configure Docker to use gcloud credentials
-gcloud auth configure-docker
+# Configure Docker to use gcloud credentials for Artifact Registry
+gcloud auth configure-docker "$TF_VAR_region-docker.pkg.dev"
 
 # Retry the deployment
 terraform apply -var="openai_api_key=$OPENAI_API_KEY"
@@ -472,7 +474,7 @@ terraform apply -var="openai_api_key=$OPENAI_API_KEY"
 | Cold Start | ~30 seconds | ~5-10 seconds |
 | True Scale to Zero | Sort of (background processes) | Yes (completely stops) |
 | Pricing Model | Per vCPU/Memory allocated | Per request + compute time |
-| Container Registry | Separate service (ACR) | Integrated (GCR) |
+| Container Registry | Separate service (ACR) | Separate service (Artifact Registry) |
 | URL Format | Long subdomain | Shorter, cleaner |
 | Free Tier | Limited | Generous (2M requests) |
 
@@ -489,7 +491,7 @@ terraform apply -var="openai_api_key=$OPENAI_API_KEY"
 
 **What you've learned:**
 - Google Cloud Run for serverless containers
-- Google Container Registry for image storage
+- Google Artifact Registry for image storage
 - Cross-platform cloud deployment patterns
 - Terraform for multi-cloud infrastructure
 - Cost optimization strategies
@@ -562,7 +564,7 @@ If you can't modify the policy, you can still access your deployed service:
 
 ```bash
 # This creates a local proxy to your Cloud Run service
-gcloud run services proxy cyber-analyzer --region=us-central1
+gcloud run services proxy cyber-analyzer --region=$TF_VAR_region
 ```
 
 Then visit http://localhost:8080 in your browser.
